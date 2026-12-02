@@ -1,0 +1,381 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Clément Moquereau – Computer Science engineering student (ENSIM). Game, VR and software projects. Looking for a six-month internship, 8 March – 5 September 2027.">
+<title>Clément Moquereau</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Barlow:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: a game's front end. HUD bar, title screen, world select for projects, story log, party invite. Single dark look by design. */
+:root {
+  --bg: #13112A;
+  --bg-2: #1A1738;
+  --panel: #211D45;
+  --line: #3A3470;
+  --ink: #EEEBFF;
+  --muted: #A8A3CF;
+  --amber: #FFB547;
+  --cyan: #5ED3F3;
+  --coral: #FF7A6B;
+  --display: "Chakra Petch", "Segoe UI", system-ui, sans-serif;
+  --body: "Barlow", "Segoe UI", system-ui, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--ink);
+  font-family: var(--body); font-size: 17px; line-height: 1.6;
+}
+.wrap {
+  max-width: 980px; margin: 0 auto;
+  padding-block: 28px 72px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: grid; gap: 80px;
+}
+h1, h2, h3 { font-family: var(--display); margin: 0; line-height: 1.05; text-wrap: balance; }
+p { margin: 0; }
+a { color: var(--cyan); text-underline-offset: 3px; }
+a:focus-visible, button:focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; }
+.hud-label {
+  font-family: var(--mono); font-size: 12px; letter-spacing: 0.12em;
+  text-transform: uppercase; color: var(--muted);
+}
+
+/* HUD bar */
+.hud {
+  display: flex; flex-wrap: wrap; gap: 8px 22px; align-items: center;
+  font-family: var(--mono); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--muted);
+  border: 1px solid var(--line); border-radius: 6px; padding: 10px 14px;
+  background: rgba(33,29,69,0.6);
+}
+.hud b { color: var(--ink); font-weight: 500; }
+.hud .dot { width: 8px; height: 8px; background: var(--amber); display: inline-block; margin-right: 8px; vertical-align: 1px; }
+
+/* Title screen */
+.title { display: grid; gap: 24px; padding-top: 24px; }
+.title .player { font-family: var(--mono); font-size: 14px; color: var(--amber); letter-spacing: 0.14em; text-transform: uppercase; }
+.title h1 {
+  font-size: clamp(46px, 9.5vw, 104px); font-weight: 700; letter-spacing: -0.01em; text-transform: uppercase;
+}
+.title .lede { font-size: clamp(18px, 2.3vw, 21px); max-width: 40em; color: var(--ink); }
+.title .lede strong { color: var(--amber); font-weight: 600; }
+.press {
+  display: inline-flex; align-items: center; gap: 12px; justify-self: start;
+  font-family: var(--display); font-weight: 700; font-size: 18px; letter-spacing: 0.1em; text-transform: uppercase;
+  color: var(--bg); background: var(--amber); text-decoration: none;
+  padding: 14px 24px; border-radius: 4px;
+  box-shadow: 0 5px 0 #B87A1F;
+  transition: transform .1s, box-shadow .1s;
+}
+.press:hover { transform: translateY(2px); box-shadow: 0 3px 0 #B87A1F; }
+.press:active { transform: translateY(5px); box-shadow: 0 0 0 #B87A1F; }
+.press .tri { width: 0; height: 0; border-left: 10px solid var(--bg); border-top: 7px solid transparent; border-bottom: 7px solid transparent; }
+
+/* Inventory (skills) */
+.inventory { display: grid; gap: 12px; }
+.slots { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 10px; }
+.slot {
+  border: 1px solid var(--line); background: var(--panel); border-radius: 6px;
+  padding: 12px 10px; text-align: center;
+  font-family: var(--display); font-weight: 600; font-size: 16px;
+  display: grid; gap: 2px;
+}
+.slot small { font-family: var(--mono); font-weight: 400; font-size: 10.5px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.slot.code { border-bottom: 3px solid var(--cyan); }
+.slot.game { border-bottom: 3px solid var(--amber); }
+.slot.web { border-bottom: 3px solid var(--coral); }
+.slot.misc { border-bottom: 3px solid var(--muted); }
+
+/* Section headers */
+section { display: grid; gap: 26px; }
+.sec-head { display: grid; gap: 8px; }
+.sec-head h2 { font-size: clamp(30px, 4.6vw, 42px); font-weight: 700; }
+
+/* Quest window */
+.quest {
+  border: 1px solid var(--line); border-radius: 8px; background: var(--bg-2);
+  padding: 22px; display: grid; gap: 14px;
+}
+.quest h3 { font-size: 22px; }
+.bar { display: grid; grid-template-columns: repeat(26, 1fr); gap: 3px; height: 18px; }
+.bar i { background: var(--amber); border-radius: 1px; }
+.quest-meta { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; font-family: var(--mono); font-size: 13px; color: var(--muted); }
+.quest-meta b { color: var(--ink); font-weight: 500; }
+
+/* World select */
+.worlds { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+.world {
+  position: relative; border: 1px solid var(--line); border-radius: 10px; background: var(--panel);
+  padding: 24px; display: grid; gap: 14px; align-content: start; min-width: 0;
+  transition: border-color .15s, transform .15s;
+}
+.world:hover { border-color: var(--world, var(--cyan)); transform: translateY(-2px); }
+.world.boss { grid-column: 1 / -1; padding: 30px; border-color: var(--amber); background: #261F52; }
+.world .tagline { font-family: var(--mono); font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--world, var(--cyan)); }
+.world h3 { font-size: clamp(24px, 3.2vw, 32px); font-weight: 700; }
+.world.boss h3 { font-size: clamp(34px, 5vw, 52px); }
+.world ul { margin: 0; padding: 2px 0 2px 14px; list-style: none; display: grid; gap: 4px; border-left: 2px solid var(--world, var(--cyan)); }
+.boss-grid { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 24px; }
+.stats { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 10px 16px; align-content: start; border-left: 1px solid var(--line); padding-left: 20px; }
+.stats dt { font-family: var(--mono); font-size: 11.5px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); padding-top: 3px; }
+.stats dd { margin: 0; font-weight: 500; }
+.actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.btn {
+  display: inline-flex; align-items: center; gap: 8px;
+  font-family: var(--display); font-weight: 600; font-size: 15px; letter-spacing: 0.06em; text-transform: uppercase;
+  padding: 10px 16px; border-radius: 4px; text-decoration: none;
+  border: 1.5px solid var(--world, var(--cyan)); color: var(--ink); background: transparent;
+}
+.btn:hover { background: var(--world, var(--cyan)); color: var(--bg); }
+.btn.solid { background: var(--amber); border-color: var(--amber); color: var(--bg); }
+.btn.solid:hover { background: #FFC976; }
+
+/* Story log */
+.log { display: grid; }
+.entry { display: grid; grid-template-columns: 170px minmax(0, 1fr); gap: 4px 24px; padding: 18px 0; border-top: 1px solid var(--line); }
+.entry:last-child { border-bottom: 1px solid var(--line); }
+.entry .when { font-family: var(--mono); font-size: 14px; color: var(--muted); padding-top: 3px; grid-row: span 2; }
+.entry.now .when, .entry.now h3 { color: var(--amber); }
+.entry h3 { font-size: 21px; font-weight: 600; }
+
+/* Player card */
+.player-card {
+  border: 1px solid var(--line); border-radius: 10px; background: var(--bg-2);
+  padding: 26px; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 22px; align-items: center;
+}
+.pad { width: 84px; height: 84px; }
+.pad rect, .pad circle, .pad path { vector-effect: non-scaling-stroke; }
+
+/* Party invite */
+.party { display: grid; gap: 10px; }
+.row {
+  display: grid; grid-template-columns: 96px minmax(0, 1fr) auto; align-items: center; gap: 12px;
+  border: 1px solid var(--line); background: var(--panel); border-radius: 6px; padding: 12px 16px;
+}
+.row .val { font-family: var(--mono); font-size: 15px; overflow-wrap: anywhere; min-width: 0; user-select: all; }
+.copy {
+  font-family: var(--display); font-weight: 600; font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase;
+  background: transparent; color: var(--amber); border: 1px solid var(--amber); border-radius: 4px; padding: 5px 12px; cursor: pointer;
+}
+.copy:hover { background: var(--amber); color: var(--bg); }
+footer { font-family: var(--mono); font-size: 12px; color: var(--muted); letter-spacing: 0.06em; }
+
+@media (prefers-reduced-motion: reduce) {
+  .hud .dot { animation: none; }
+  .press, .world { transition: none; }
+}
+@media (max-width: 760px) {
+  .wrap { gap: 60px; }
+  .worlds { grid-template-columns: 1fr; }
+  .boss-grid { grid-template-columns: 1fr; }
+  .stats { border-left: 0; padding-left: 0; border-top: 1px solid var(--line); padding-top: 16px; }
+  .player-card { grid-template-columns: 1fr; }
+  .entry { grid-template-columns: 1fr; }
+  .entry .when { grid-row: auto; }
+  .row { grid-template-columns: minmax(0, 1fr) auto; }
+  .row .hud-label { grid-column: 1 / -1; }
+  .world, .world.boss { padding: 22px; }
+}
+</style>
+<style>body{margin:0} img{max-width:100%}
+.video { position: relative; width: 100%; aspect-ratio: 16 / 9; border-radius: 8px; overflow: hidden; border: 1px solid var(--line); background: #0D0B20; }
+.video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+</style>
+</head>
+<body>
+
+
+<main class="wrap">
+  <div class="hud" role="note">
+    <span><span class="dot" aria-hidden="true"></span><b>Looking for an internship</b></span>
+    <span>Class: <b>Software engineer · 5th year</b></span>
+    <span>Base: <b>Le Mans, France</b></span>
+    <span>Lang: <b>FR · EN C1</b></span>
+  </div>
+
+  <header class="title">
+    <p class="player">Player 1</p>
+    <h1>Clément Moquereau</h1>
+    <p class="lede">Fifth-year Computer Science engineering student at ENSIM, specialising in User Interaction and System Design. I build games, VR experiences and software, and I am looking for my mandatory six-month internship in Europe, from <strong>8 March to 5 September 2027</strong>.</p>
+    <div style="display:flex;flex-wrap:wrap;gap:14px;align-items:center">
+      <a class="press" href="#worlds"><span class="tri" aria-hidden="true"></span>Press start</a>
+      <a class="btn" href="CV_Moquereau_Clement.pdf" target="_blank" rel="noopener">Download CV</a>
+      <a class="btn" href="https://github.com/MoquereauClement" target="_blank" rel="noopener">GitHub</a>
+    </div>
+  </header>
+
+  <section class="inventory" aria-labelledby="inv-h">
+    <p class="hud-label" id="inv-h">Inventory</p>
+    <div class="slots">
+      <div class="slot game">Unity<small>Engine</small></div>
+      <div class="slot game">Unreal<small>Engine</small></div>
+      <div class="slot code">C#<small>Language</small></div>
+      <div class="slot code">C++<small>Language</small></div>
+      <div class="slot code">C<small>Language</small></div>
+      <div class="slot code">Java<small>Language</small></div>
+      <div class="slot code">SQL<small>Language</small></div>
+      <div class="slot web">React<small>Web</small></div>
+      <div class="slot web">Node<small>Web</small></div>
+      <div class="slot misc">UI/UX<small>Design</small></div>
+      <div class="slot misc">Network<small>Systems</small></div>
+    </div>
+  </section>
+
+  <section id="worlds" aria-labelledby="worlds-h">
+    <div class="sec-head">
+      <h2 id="worlds-h">Projects</h2>
+    </div>
+
+    <div class="worlds">
+      <article class="world boss" style="--world: var(--amber)">
+        <div class="video"><iframe src="https://drive.google.com/file/d/1lSSHCHGCKf8mva0VXLaI0-KuPI-JyAIU/preview" title="Baby Steps gameplay video" allow="autoplay; fullscreen" allowfullscreen loading="lazy"></iframe></div>
+        <div class="boss-grid">
+          <div style="display:grid;gap:14px;min-width:0">
+            <p class="tagline">VR game</p>
+            <h3>Baby Steps</h3>
+            <p>A virtual reality game where you play a child in a daycare turned into a testing centre, guided by an artificial intelligence. Two rooms, five mini-games.</p>
+            <ul>
+              <li>Modelled the 3D assets</li>
+              <li>Designed game mechanics and gameplay</li>
+            </ul>
+            <div class="actions">
+              <a class="btn solid" href="https://drive.google.com/file/d/1lSSHCHGCKf8mva0VXLaI0-KuPI-JyAIU/view" target="_blank" rel="noopener">▶ Open video in Drive</a>
+              <a class="btn" href="https://github.com/pgmtx/reamix_2025" target="_blank" rel="noopener">Source code</a>
+            </div>
+          </div>
+          <dl class="stats">
+            <dt>Engine</dt><dd>Unity · XR Interaction Toolkit</dd>
+            <dt>Language</dt><dd>C#</dd>
+            <dt>Party</dt><dd>Six students</dd>
+            <dt>Studio</dt><dd>ENSIM, Le Mans</dd>
+          </dl>
+        </div>
+      </article>
+
+      <article class="world" style="--world: var(--coral)">
+        <p class="tagline">Full-stack web</p>
+        <h3>TOEIC Practice Website</h3>
+        <p>A website to practise for the TOEIC English exam.</p>
+        <ul>
+          <li>Organised the project</li>
+          <li>Developed both the front-end and the back-end</li>
+        </ul>
+        <p class="hud-label">ENSIM, Le Mans</p>
+      </article>
+
+      <article class="world" style="--world: var(--cyan)">
+        <p class="tagline">Embedded</p>
+        <h3>Connected Lockers</h3>
+        <p>A connected locker built around a microcomputer.</p>
+        <ul>
+          <li>Developed and assembled the locker</li>
+          <li>Made several devices communicate through the microcomputer</li>
+          <li>Tested and maintained the system</li>
+        </ul>
+        <div class="actions">
+          <a class="btn" href="https://github.com/MoquereauClement/CasierConnectees" target="_blank" rel="noopener">Source code</a>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section aria-labelledby="quest-h">
+    <div class="sec-head">
+      <h2 id="quest-h">Main quest: a six-month internship</h2>
+    </div>
+    <div class="quest">
+      <h3>Join a team in Europe for my end-of-studies internship</h3>
+      <div class="bar" role="img" aria-label="26 weeks, from 8 March to 5 September 2027"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="quest-meta"><span>Start <b>Mon 8 March 2027</b></span><span><b>26 weeks</b></span><span>End <b>Sun 5 September 2027</b></span></div>
+      <p style="color:var(--muted)">Looking for: game or VR development, software engineering, full-stack web or embedded software.</p>
+    </div>
+  </section>
+
+  <section aria-labelledby="story-h">
+    <div class="sec-head">
+      <h2 id="story-h">Story so far</h2>
+    </div>
+    <div class="log">
+      <div class="entry">
+        <p class="when">2022 – 2024</p>
+        <h3>BTS in Digital Systems – Computer Networks</h3>
+        <p>Touchard Washington High School, Le Mans.</p>
+      </div>
+      <div class="entry">
+        <p class="when">May – June 2023</p>
+        <h3>IT Technician Intern · Sarthe Habitat</h3>
+        <p>Installed and maintained the IT infrastructure, supported users and wrote technical documentation.</p>
+      </div>
+      <div class="entry">
+        <p class="when">2024 – 2027</p>
+        <h3>Engineering degree in Computer Science · ENSIM</h3>
+        <p>Specialisation: User Interaction and System Design. Coursework in C and C++, database design, concurrent and distributed network programming, and software testing.</p>
+      </div>
+      <div class="entry now">
+        <p class="when">March – September 2027</p>
+        <h3>Next level: your team?</h3>
+        <p>Six-month mandatory engineering internship.</p>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="gamer-h">
+    <div class="player-card">
+      <svg class="pad" viewBox="0 0 84 84" role="img" aria-label="Game controller">
+        <rect x="6" y="24" width="72" height="38" rx="19" fill="#211D45" stroke="#FFB547" stroke-width="2"/>
+        <rect x="18" y="39" width="16" height="5" rx="1" fill="#5ED3F3"/>
+        <rect x="23.5" y="33.5" width="5" height="16" rx="1" fill="#5ED3F3"/>
+        <circle cx="58" cy="37" r="3.6" fill="#FF7A6B"/>
+        <circle cx="65" cy="44" r="3.6" fill="#FFB547"/>
+        <circle cx="51" cy="44" r="3.6" fill="#5ED3F3"/>
+        <circle cx="58" cy="51" r="3.6" fill="#A8A3CF"/>
+      </svg>
+      <div style="display:grid;gap:8px;min-width:0">
+        <p class="hud-label" id="gamer-h">Off the clock</p>
+        <h3 style="font-size:26px">Player first, developer second</h3>
+        <p>Playing video games is my favourite hobby. I bring that player's point of view to the games I build, as with the mechanics and gameplay of Baby Steps.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="contact" aria-labelledby="contact-h">
+    <div class="sec-head">
+      <h2 id="contact-h">Contact</h2>
+    </div>
+    <div class="party">
+      <div class="row"><span class="hud-label">Email</span><span class="val">clement.moquereau@gmail.com</span><button class="copy" type="button" id="copy-email" data-copy="clement.moquereau@gmail.com">Copy</button></div>
+      <div class="row"><span class="hud-label">GitHub</span><span class="val"><a href="https://github.com/MoquereauClement" target="_blank" rel="noopener">github.com/MoquereauClement</a></span><button class="copy" type="button" id="copy-github" data-copy="https://github.com/MoquereauClement">Copy</button></div>
+      <div class="row"><span class="hud-label">LinkedIn</span><span class="val">linkedin.com/in/clément-moquereau</span><button class="copy" type="button" id="copy-linkedin" data-copy="https://www.linkedin.com/in/clément-moquereau">Copy</button></div>
+    </div>
+  </section>
+
+  <footer>Clément Moquereau · Le Mans, France · Driving licence B</footer>
+</main>
+
+<script>
+document.querySelectorAll('.copy').forEach(function (btn) {
+  btn.addEventListener('click', function () {
+    var text = btn.getAttribute('data-copy');
+    var reset = function () { setTimeout(function () { btn.textContent = 'Copy'; }, 1600); };
+    var fallback = function () {
+      var val = btn.parentElement.querySelector('.val');
+      var r = document.createRange(); r.selectNodeContents(val);
+      var s = window.getSelection(); s.removeAllRanges(); s.addRange(r);
+      btn.textContent = 'Selected'; reset();
+    };
+    try {
+      navigator.clipboard.writeText(text).then(function () { btn.textContent = 'Copied'; reset(); }, fallback);
+    } catch (e) { fallback(); }
+  });
+});
+</script>
+
+</body>
+</html>
